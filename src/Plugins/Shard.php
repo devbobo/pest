@@ -100,7 +100,44 @@ final class Shard implements AddsOutput, HandlesArguments
      */
     private function removeParallelArguments(array $arguments): array
     {
-        return array_filter($arguments, fn (string $argument): bool => ! in_array($argument, ['--parallel', '-p'], strict: true));
+        foreach (['--parallel', '-p', '--processes', '--max-processes'] as $argument) {
+            $arguments = $this->removeArgumentWithValue($argument, $arguments);
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * @param  array<int, string>  $arguments
+     * @return array<int, string>
+     */
+    private function removeArgumentWithValue(string $argument, array $arguments): array
+    {
+        $filteredArguments = [];
+
+        $count = count($arguments);
+
+        for ($index = 0; $index < $count; $index++) {
+            $currentArgument = $arguments[$index];
+
+            if ($currentArgument === $argument) {
+                $nextArgument = $arguments[$index + 1] ?? null;
+
+                if ($nextArgument !== null && ! str_starts_with($nextArgument, '-')) {
+                    $index++;
+                }
+
+                continue;
+            }
+
+            if (str_starts_with($currentArgument, $argument.'=')) {
+                continue;
+            }
+
+            $filteredArguments[] = $currentArgument;
+        }
+
+        return $filteredArguments;
     }
 
     /**

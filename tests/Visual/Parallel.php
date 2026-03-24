@@ -20,6 +20,18 @@ test('parallel', function () use ($run) {
         ->toContain('Parallel: 3 processes');
 })->skipOnWindows();
 
+test('parallel with shard', function () use ($run) {
+    expect($run('--exclude-group=integration', '--shard=1/2'))
+        ->toContain('Parallel: 3 processes')
+        ->toContain('Shard:    1 of 2');
+})->skipOnWindows();
+
+test('parallel with shard and two processes', function () use ($run) {
+    expect($run('--exclude-group=integration', '--processes=2', '--shard=1/2'))
+        ->toContain('Parallel: 2 processes')
+        ->toContain('Shard:    1 of 2');
+})->skipOnWindows();
+
 test('a parallel test can extend another test with same name', function () use ($run) {
     expect($run('tests/Fixtures/Inheritance'))->toContain('Tests:    1 skipped, 2 passed (2 assertions)');
 });
